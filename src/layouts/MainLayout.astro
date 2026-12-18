@@ -1,0 +1,41 @@
+---
+import type { ComponentProps } from 'astro/types';
+import { base } from 'astro:config/server';
+
+import SiteFooter from '../components/layout/SiteFooter.astro';
+import SiteHeader from '../components/layout/SiteHeader.astro';
+import { searchEnabled } from '../config/site';
+import { hasNoindex, isUnlistedRoute } from '../utils/seo';
+import BaseLayout from './BaseLayout.astro';
+
+type Props = ComponentProps<typeof BaseLayout> & { searchIndex?: boolean };
+
+const { searchIndex = true, ...metadata } = Astro.props;
+const indexed =
+  searchEnabled &&
+  searchIndex &&
+  !hasNoindex(metadata.robots) &&
+  !isUnlistedRoute(Astro.url.pathname, base);
+---
+
+<BaseLayout {...metadata}>
+  <div class="flex min-h-dvh flex-col">
+    <a
+      href="#main-content"
+      class="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-10 focus:bg-background focus:px-3 focus:py-2"
+    >
+      Skip to content
+    </a>
+    <SiteHeader />
+    <main
+      id="main-content"
+      tabindex="-1"
+      class="grow"
+      data-pagefind-body={indexed ? '' : undefined}
+      data-pagefind-ignore={searchEnabled && !indexed ? 'all' : undefined}
+    >
+      <slot />
+    </main>
+    <SiteFooter />
+  </div>
+</BaseLayout>

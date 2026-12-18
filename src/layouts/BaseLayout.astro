@@ -1,0 +1,64 @@
+---
+import { base } from 'astro:config/server';
+
+import { searchEnabled, siteConfig, themePreferences } from '../config/site';
+import { themeStorageKey } from '../scripts/theme';
+import '../styles/global.css';
+import {
+  hasNoindex,
+  resolvePageMetadata,
+  type PageMetadata,
+} from '../utils/seo';
+import { isPublicImage } from '../utils/public-images';
+
+type Props = PageMetadata;
+
+const { title, description, canonical, robots, openGraph, twitter } =
+  resolvePageMetadata(
+    Astro.props,
+    {
+      site: Astro.site,
+      pathname: Astro.url.pathname,
+      base,
+    },
+    isPublicImage,
+  );
+---
+
+<!doctype html>
+<html lang={siteConfig.language} data-theme={siteConfig.defaultTheme}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script define:vars={{ themePreferences, themeStorageKey }}>
+      try {
+        const stored = localStorage.getItem(themeStorageKey);
+        if (themePreferences.includes(stored)) {
+          document.documentElement.dataset.theme = stored;
+        }
+      } catch {
+        // The document already carries the configured preference.
+      }
+    </script>
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {canonical && <link rel="canonical" href={canonical} />}
+    {robots && <meta name="robots" content={robots} />}
+    <meta property="og:title" content={openGraph.title} />
+    <meta property="og:description" content={openGraph.description} />
+    <meta property="og:type" content={openGraph.type} />
+    {canonical && <meta property="og:url" content={canonical} />}
+    {openGraph.image && <meta property="og:image" content={openGraph.image} />}
+    <meta name="twitter:card" content={twitter.card} />
+    <meta name="twitter:title" content={twitter.title} />
+    <meta name="twitter:description" content={twitter.description} />
+    {twitter.image && <meta name="twitter:image" content={twitter.image} />}
+  </head>
+  <body
+    data-pagefind-ignore={
+      searchEnabled && hasNoindex(robots) ? 'all' : undefined
+    }
+  >
+    <slot />
+  </body>
+</html>

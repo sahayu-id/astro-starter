@@ -1,0 +1,17 @@
+---
+import type { fieldFeedback } from './field-feedback';
+
+type Props = Pick<ReturnType<typeof fieldFeedback>, 'hint' | 'problem'>;
+const { hint, problem } = Astro.props;
+---
+
+{hint && (
+  <p id={hint.id} class="text-muted-foreground text-sm">
+    {hint.text}
+  </p>
+)}
+{problem && (
+  <p id={problem.id} class="text-destructive text-sm font-medium">
+    {problem.text}
+  </p>
+)}

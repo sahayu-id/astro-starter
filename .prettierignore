@@ -1,0 +1,10 @@
+.astro/
+dist/
+coverage/
+bun.lock
+
+# Keep existing contributor and planning documents in their original style.
+AGENTS.md
+docs/PRD.md
+docs/TECHNICAL-DESIGN.md
+docs/IMPLEMENTATION-PLAN.md

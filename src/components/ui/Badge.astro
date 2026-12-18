@@ -1,0 +1,31 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+
+interface Props extends HTMLAttributes<'span'> {
+  variant?:
+    'default' | 'secondary' | 'success' | 'warning' | 'destructive' | 'outline';
+}
+
+const { variant = 'default', class: className, ...attributes } = Astro.props;
+
+const variants = {
+  default: 'border-transparent bg-primary text-primary-foreground',
+  secondary: 'border-transparent bg-secondary text-secondary-foreground',
+  success: 'border-transparent bg-success text-success-foreground',
+  warning: 'border-transparent bg-warning text-warning-foreground',
+  destructive: 'border-transparent bg-destructive text-background',
+  outline: 'border-border bg-surface text-surface-foreground',
+};
+---
+
+<span
+  {...attributes}
+  data-variant={variant}
+  class:list={[
+    'inline-block max-w-full rounded-sm border px-2 py-0.5 text-sm font-medium wrap-anywhere',
+    variants[variant],
+    className,
+  ]}
+>
+  <slot />
+</span>

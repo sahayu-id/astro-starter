@@ -1,0 +1,237 @@
+---
+import Card from '../components/ui/Card.astro';
+import Container from '../components/ui/Container.astro';
+import { siteConfig, sitePaths } from '../config/site';
+import MainLayout from '../layouts/MainLayout.astro';
+import { siteHref } from '../utils/site-href';
+
+const features = [
+  {
+    title: 'Pages that load fast',
+    description:
+      'Astro builds each route as HTML, ready to serve from a static host.',
+  },
+  {
+    title: 'One shared design',
+    description:
+      'Layouts, components, and design tokens keep your pages consistent as the site grows.',
+  },
+  {
+    title: 'Building blocks you can reuse',
+    description:
+      'Cards and native form controls give you a starting point for the content your site needs.',
+  },
+];
+---
+
+<MainLayout
+  title="Build your next website"
+  description="A lightweight Astro starter for building a static business, portfolio, or project website with reusable layouts and components."
+>
+  <section aria-labelledby="landing-title">
+    <Container class="grid items-center gap-10 py-14 md:grid-cols-[1.15fr_1fr] md:gap-12 lg:gap-16 lg:py-24">
+      <div class="min-w-0">
+        <h1
+          id="landing-title"
+          class="max-w-[13ch] text-5xl font-semibold tracking-tight sm:text-6xl lg:text-7xl"
+        >
+          A clear start for your next website.
+        </h1>
+        <p class="text-muted-foreground mt-6 max-w-[43ch] text-lg leading-relaxed">
+          Start with three working pages, shared styles, and components you can
+          shape for your business, portfolio, or project.
+        </p>
+        <div class="mt-7 flex flex-wrap items-center gap-x-5 gap-y-2">
+          <a
+            href={siteHref(sitePaths.example)}
+            class="bg-primary text-primary-foreground hover:bg-primary/90 inline-flex min-h-11 items-center rounded-md px-4 py-2 font-medium"
+          >
+            View the example page
+          </a>
+          <a
+            href="#features"
+            class="hover:text-primary inline-block py-2 font-medium underline decoration-current/45 underline-offset-4"
+          >
+            Explore the features
+          </a>
+        </div>
+      </div>
+
+      <div class="page-art" aria-hidden="true">
+        <div class="page-art__sheet">
+          <div class="page-art__figure"></div>
+          <div class="page-art__rule"></div>
+          <div class="page-art__rule page-art__rule--short"></div>
+        </div>
+      </div>
+    </Container>
+  </section>
+
+  <section
+    id="features"
+    aria-labelledby="features-title"
+    class="border-border bg-muted/45 border-y"
+  >
+    <Container class="py-14 sm:py-20">
+      <h2
+        id="features-title"
+        class="text-3xl font-semibold tracking-tight sm:text-4xl"
+      >
+        A foundation you can make your own
+      </h2>
+      <p class="text-muted-foreground mt-3 max-w-copy text-lg">
+        Use the same building blocks for a services site, a personal portfolio,
+        or a small organization.
+      </p>
+      <ul role="list" class="mt-8 grid gap-4 md:grid-cols-3">
+        {features.map(({ title, description }) => (
+          <li class="grid">
+            <Card class="content-start shadow-none">
+              <h3 slot="header" class="text-lg font-semibold">
+                {title}
+              </h3>
+              <p class="text-muted-foreground leading-relaxed">{description}</p>
+            </Card>
+          </li>
+        ))}
+      </ul>
+    </Container>
+  </section>
+
+  <section aria-labelledby="introduction-title">
+    <Container class="grid gap-5 py-14 sm:py-20 md:grid-cols-2 md:gap-12">
+      <h2
+        id="introduction-title"
+        class="max-w-[19ch] text-3xl font-semibold tracking-tight sm:text-4xl"
+      >
+        Built for the site you have in mind
+      </h2>
+      <div>
+        <p class="text-muted-foreground max-w-copy leading-relaxed">
+          {siteConfig.name} is an example project for teams and individuals who
+          want to start with working pages. The About page shows how to
+          introduce your organization, explain what matters to you, and guide
+          visitors to their next step.
+        </p>
+        <a
+          href={siteHref(sitePaths.about)}
+          class="hover:text-primary mt-4 inline-block py-2 font-medium underline decoration-current/45 underline-offset-4"
+        >
+          Read about {siteConfig.name}
+        </a>
+      </div>
+    </Container>
+  </section>
+
+  <section aria-labelledby="next-step-title" class="border-border border-t">
+    <Container class="py-14 sm:py-16">
+      <div class="bg-accent text-accent-foreground flex flex-wrap items-center justify-between gap-x-10 gap-y-5 rounded-md px-6 py-8 sm:px-10">
+        <div>
+          <h2
+            id="next-step-title"
+            class="text-2xl font-semibold tracking-tight sm:text-3xl"
+          >
+            Plan your first pages
+          </h2>
+          <p class="mt-2 max-w-copy">
+            Decide what visitors need to know and what they should do next.
+          </p>
+        </div>
+        <a
+          href={siteHref(`${sitePaths.example}#make-it-yours`)}
+          class="inline-flex min-h-11 items-center rounded-md border border-current px-4 py-2 font-medium hover:underline underline-offset-4"
+        >
+          Open the customization checklist
+        </a>
+      </div>
+    </Container>
+  </section>
+</MainLayout>
+
+<style>
+  .page-art {
+    position: relative;
+    display: grid;
+    min-width: 0;
+    aspect-ratio: 1.19;
+    isolation: isolate;
+    overflow: hidden;
+    place-items: center;
+    border: var(--edge-border-width) solid var(--border);
+    border-radius: var(--edge-radius-md);
+    background:
+      linear-gradient(135deg, var(--surface), transparent 58%),
+      repeating-linear-gradient(
+        135deg,
+        transparent 0 17px,
+        color-mix(in oklch, var(--primary) 12%, transparent) 18px 19px,
+        transparent 20px 25px
+      ),
+      var(--accent);
+  }
+
+  .page-art::before,
+  .page-art::after {
+    position: absolute;
+    z-index: -1;
+    width: 53%;
+    height: 65%;
+    border: var(--edge-border-width) solid var(--input);
+    border-radius: var(--edge-radius-md);
+    content: '';
+  }
+
+  .page-art::before {
+    translate: -13% 2%;
+    rotate: -15deg;
+    background: var(--secondary);
+  }
+
+  .page-art::after {
+    translate: 13% 1%;
+    rotate: 14deg;
+    background: var(--primary);
+  }
+
+  .page-art__sheet {
+    display: grid;
+    width: 54%;
+    height: 67%;
+    rotate: -4deg;
+    grid-template-rows: 1fr auto auto;
+    gap: calc(var(--space-unit) * 3);
+    border: var(--edge-border-width) solid var(--input);
+    border-radius: var(--edge-radius-md);
+    background: var(--surface);
+    padding: 4%;
+    box-shadow: var(--elevation-sm);
+  }
+
+  .page-art__figure {
+    border-radius: var(--edge-radius-sm);
+    background:
+      radial-gradient(
+        circle at 54% 70%,
+        var(--secondary) 0 24%,
+        transparent 25%
+      ),
+      linear-gradient(
+        145deg,
+        var(--accent) 0 42%,
+        var(--primary) 43% 64%,
+        var(--foreground) 65%
+      );
+  }
+
+  .page-art__rule {
+    width: 82%;
+    height: var(--space-unit);
+    border-radius: var(--edge-radius-sm);
+    background: var(--input);
+  }
+
+  .page-art__rule--short {
+    width: 54%;
+    background: var(--border);
+  }
+</style>

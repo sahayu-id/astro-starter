@@ -1,0 +1,30 @@
+---
+import { siteConfig, themePreferences } from '../../config/site';
+---
+
+<label class="inline-flex min-h-11 items-center gap-2 text-sm">
+  Theme
+  <select
+    data-theme-control
+    disabled
+    class="min-h-9 rounded-md border-[length:var(--edge-border-width)] border-input bg-surface px-2 text-surface-foreground disabled:opacity-75"
+  >
+    {themePreferences.map((preference) => (
+      <option
+        value={preference}
+        selected={preference === siteConfig.defaultTheme}
+      >
+        {preference[0].toUpperCase() + preference.slice(1)}
+      </option>
+    ))}
+  </select>
+</label>
+
+<script>
+  import { connectThemeControls } from '../../scripts/theme';
+
+  connectThemeControls(
+    document.documentElement,
+    document.querySelectorAll<HTMLSelectElement>('[data-theme-control]'),
+  );
+</script>

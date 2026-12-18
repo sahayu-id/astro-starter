@@ -1,0 +1,36 @@
+---
+import BlogCard from '../../components/blog/BlogCard.astro';
+import PageHeader from '../../components/sections/PageHeader.astro';
+import Container from '../../components/ui/Container.astro';
+import { getPublishedBlogPosts } from '../../content/blog/posts';
+import MainLayout from '../../layouts/MainLayout.astro';
+
+const title = 'Blog';
+const description =
+  'Practical notes on planning, writing, and maintaining a small website.';
+const posts = await getPublishedBlogPosts();
+---
+
+<MainLayout
+  {title}
+  {description}
+  openGraph={{ type: 'website' }}
+  searchIndex={false}
+>
+  <Container class="py-14 sm:py-20">
+    <PageHeader {title} {description} />
+    {posts.length ? (
+      <ul role="list" class="mt-8 grid gap-4 sm:mt-10 md:grid-cols-2">
+        {posts.map((post) => (
+          <li class="grid">
+            <BlogCard {post} />
+          </li>
+        ))}
+      </ul>
+    ) : (
+      <p class="text-muted-foreground mt-8 max-w-copy leading-relaxed">
+        No posts have been published yet. Check back for new articles.
+      </p>
+    )}
+  </Container>
+</MainLayout>

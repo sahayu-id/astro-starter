@@ -1,0 +1,27 @@
+---
+import Container from '../components/ui/Container.astro';
+import { sitePaths } from '../config/site';
+import MainLayout from '../layouts/MainLayout.astro';
+import { siteHref } from '../utils/site-href';
+
+const title = 'Page not found';
+const description = 'The page you were looking for could not be found.';
+---
+
+<MainLayout
+  title={title}
+  description={description}
+  canonical={false}
+  robots="noindex, nofollow"
+>
+  <Container class="py-section">
+    <h1 class="text-4xl font-semibold tracking-tight sm:text-6xl">{title}</h1>
+    <p class="text-muted-foreground mt-6 max-w-copy text-lg">{description}</p>
+    <a
+      href={siteHref(sitePaths.home)}
+      class="mt-6 inline-block py-2 font-medium underline underline-offset-4"
+    >
+      Return home
+    </a>
+  </Container>
+</MainLayout>

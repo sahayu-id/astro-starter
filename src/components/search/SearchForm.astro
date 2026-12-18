@@ -1,0 +1,153 @@
+---
+import { siteHref } from '../../utils/site-href';
+import Button from '../ui/Button.astro';
+import Input from '../ui/Input.astro';
+---
+
+<form
+  role="search"
+  aria-label="Site search"
+  data-site-search
+  data-base={siteHref('/')}
+  data-bundle={siteHref('/pagefind/')}
+  class="mt-8 flex flex-wrap items-end gap-3"
+>
+  <div class="min-w-0 flex-1">
+    <Input id="search-query" type="search" name="q" label="Search this site" />
+  </div>
+  <Button type="submit">Search</Button>
+</form>
+<noscript>
+  <p class="mt-4">Enable JavaScript to search published pages.</p>
+</noscript>
+
+<p id="search-status" role="status" class="text-muted-foreground mt-6">
+  Enter a search term to find published pages.
+</p>
+<ol
+  id="search-results"
+  aria-label="Search results"
+  role="list"
+  class="divide-border mt-4 divide-y"
+  hidden
+></ol>
+
+<script>
+  import {
+    createSearch,
+    hasFailedIndexRequest,
+    resultHref,
+    type SearchEngine,
+    type SearchResult,
+  } from './search-query';
+
+  type Pagefind = SearchEngine & {
+    options(options: { baseUrl: string; basePath: string }): Promise<void>;
+  };
+
+  const form = document.querySelector<HTMLFormElement>('[data-site-search]');
+  const input = document.querySelector<HTMLInputElement>('#search-query');
+  const status = document.querySelector<HTMLElement>('#search-status');
+  const results = document.querySelector<HTMLOListElement>('#search-results');
+
+  if (form && input && status && results) {
+    const base = form.dataset.base ?? '/';
+    const bundlePath = form.dataset.bundle ?? `${base}pagefind/`;
+    const bundleUrl = new URL(bundlePath, location.origin).href;
+    const announce = (message: string) => {
+      if (status.textContent?.trim() !== message) status.textContent = message;
+    };
+    const { search, reset } = createSearch(
+      async () => {
+        const pagefind = (await import(
+          /* @vite-ignore */ `${bundlePath}pagefind.js`
+        )) as Pagefind;
+        await pagefind.options({ baseUrl: base, basePath: bundleUrl });
+        return {
+          async search(query) {
+            const response = await pagefind.search(query);
+            // Pagefind can swallow a failed chunk fetch and return an empty result.
+            const resources = performance.getEntriesByType(
+              'resource',
+            ) as PerformanceResourceTiming[];
+            if (hasFailedIndexRequest(resources, bundleUrl)) {
+              throw new Error('A Pagefind asset could not be loaded.');
+            }
+            return response;
+          },
+        };
+      },
+      (state) => {
+        results.replaceChildren();
+        results.hidden = true;
+        results.setAttribute('aria-busy', String(state.status === 'loading'));
+
+        switch (state.status) {
+          case 'empty':
+            announce('Enter a search term to find published pages.');
+            break;
+          case 'loading':
+            announce('Searching…');
+            break;
+          case 'error':
+            announce(
+              import.meta.env.DEV
+                ? 'Search needs a production index. Build the site and try the preview.'
+                : 'Search is unavailable right now. Reload the page and try again.',
+            );
+            break;
+          case 'results': {
+            if (!state.count) {
+              announce('No results found. Try a different search term.');
+              break;
+            }
+
+            results.append(
+              ...state.matches.map((match) => renderResult(match, base)),
+            );
+            results.hidden = false;
+            announce(
+              state.matches.length < state.count
+                ? `Showing ${state.matches.length} of ${state.count} results. Refine your search to narrow the list.`
+                : `${state.count} ${state.count === 1 ? 'result' : 'results'} found.`,
+            );
+          }
+        }
+      },
+    );
+
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      void search(input.value);
+    });
+    input.addEventListener('input', reset);
+
+    const initialQuery = new URLSearchParams(location.search).get('q');
+    if (initialQuery) {
+      input.value = initialQuery;
+      void search(initialQuery);
+    }
+  }
+
+  function renderResult(match: SearchResult, base: string): HTMLLIElement {
+    const href = resultHref(match.url, location.origin, base);
+    if (!href) throw new Error('Search returned an invalid result URL.');
+
+    const item = document.createElement('li');
+    item.className = 'py-4';
+    const heading = document.createElement('h2');
+    const link = document.createElement('a');
+    link.href = href;
+    link.className =
+      'text-primary font-semibold underline underline-offset-4 wrap-anywhere';
+    link.textContent = match.meta.title?.trim() || href;
+    heading.append(link);
+
+    const snippet = document.createElement('p');
+    snippet.className = 'text-muted-foreground mt-1 leading-relaxed';
+    const parsed = new DOMParser().parseFromString(match.excerpt, 'text/html');
+    snippet.textContent = parsed.body.textContent;
+    item.append(heading, snippet);
+    return item;
+  }
+</script>

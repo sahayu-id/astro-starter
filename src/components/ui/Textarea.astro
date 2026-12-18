@@ -1,0 +1,38 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+
+import { fieldFeedback, type FieldProps } from './field-feedback';
+import FieldNotes from './FieldNotes.astro';
+
+type Props = Omit<HTMLAttributes<'textarea'>, 'value'> &
+  FieldProps & { value?: string };
+const {
+  id,
+  label,
+  description,
+  error,
+  value = '',
+  rows = 4,
+  class: className,
+  ...attributes
+} = Astro.props;
+const feedback = fieldFeedback({ ...attributes, id, description, error });
+
+// HTML discards the first line feed immediately after the opening tag.
+const text = /^[\r\n]/.test(value) ? `\n${value}` : value;
+---
+
+<div class="ui-field">
+  <label for={id} class="ui-label">
+    {label}
+  </label>
+  <textarea
+    {...attributes}
+    {...feedback.attributes}
+    id={id}
+    rows={rows}
+    class:list={['ui-control resize-y', className]}
+    set:text={text}
+  />
+  <FieldNotes hint={feedback.hint} problem={feedback.problem} />
+</div>

@@ -1,0 +1,25 @@
+---
+import SearchForm from '../components/search/SearchForm.astro';
+import PageHeader from '../components/sections/PageHeader.astro';
+import Container from '../components/ui/Container.astro';
+import { searchEnabled } from '../config/site';
+import MainLayout from '../layouts/MainLayout.astro';
+
+const title = 'Search';
+const description = 'Find published content on this site.';
+---
+
+<MainLayout {title} {description} robots="noindex, follow" searchIndex={false}>
+  <Container class="py-14 sm:py-20">
+    <div class="max-w-copy">
+      <PageHeader {title} {description} />
+      {searchEnabled ? (
+        <SearchForm />
+      ) : (
+        <p class="text-muted-foreground mt-8">
+          Search is disabled for this site.
+        </p>
+      )}
+    </div>
+  </Container>
+</MainLayout>

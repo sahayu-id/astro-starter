@@ -1,0 +1,28 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+
+type Props = HTMLAttributes<'div'>;
+const { class: className, ...attributes } = Astro.props;
+---
+
+<div
+  {...attributes}
+  class:list={[
+    'border-border bg-surface text-surface-foreground grid min-w-0 gap-4 rounded-md border p-5 shadow-sm sm:p-6',
+    className,
+  ]}
+>
+  {Astro.slots.has('header') && (
+    <div>
+      <slot name="header" />
+    </div>
+  )}
+  <div>
+    <slot />
+  </div>
+  {Astro.slots.has('footer') && (
+    <div>
+      <slot name="footer" />
+    </div>
+  )}
+</div>

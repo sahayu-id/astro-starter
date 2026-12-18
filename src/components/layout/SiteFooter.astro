@@ -1,0 +1,18 @@
+---
+import { siteConfig } from '../../config/site';
+import Container from '../ui/Container.astro';
+import SiteNavigation from './SiteNavigation.astro';
+
+const { copyrightHolder, navigation, socialLinks } = siteConfig.footer;
+const year = new Date().getUTCFullYear();
+---
+
+<footer class="border-border text-muted-foreground border-t text-sm">
+  <Container class="flex flex-wrap items-center justify-between gap-x-8 gap-y-2 py-6">
+    <p>
+      © {year} {copyrightHolder}
+    </p>
+    <SiteNavigation label="Footer" links={navigation} />
+    <SiteNavigation label="Social links" links={socialLinks} />
+  </Container>
+</footer>

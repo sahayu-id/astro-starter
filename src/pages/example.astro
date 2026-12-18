@@ -1,0 +1,99 @@
+---
+import PageHeader from '../components/sections/PageHeader.astro';
+import Card from '../components/ui/Card.astro';
+import Container from '../components/ui/Container.astro';
+import { sitePaths } from '../config/site';
+import MainLayout from '../layouts/MainLayout.astro';
+import { siteHref } from '../utils/site-href';
+
+const title = 'Planning a small website';
+const description =
+  'This example content page walks through the information to collect, how to organize it, and what to check before publishing.';
+---
+
+<MainLayout title={title} description={description}>
+  <Container class="py-14 sm:py-20">
+    <PageHeader title={title} description={description} />
+
+    <div class="mt-10 grid max-w-copy gap-10 sm:mt-12 sm:gap-12">
+      <section aria-labelledby="essentials-title">
+        <h2
+          id="essentials-title"
+          class="text-2xl font-semibold tracking-tight sm:text-3xl"
+        >
+          Start with the essentials
+        </h2>
+        <p class="text-muted-foreground mt-4 leading-relaxed">
+          Think of the questions a first-time visitor might ask. Put the answers
+          near the top of the relevant pages, with links to more detail when it
+          helps.
+        </p>
+        <h3 class="mt-6 text-lg font-semibold">What to collect</h3>
+        <ul class="text-muted-foreground mt-3 list-disc space-y-2 ps-5 leading-relaxed">
+          <li>A short description of what you do and who it is for.</li>
+          <li>
+            Two or three details that help visitors decide whether to learn
+            more.
+          </li>
+          <li>One clear next step for each main page.</li>
+        </ul>
+      </section>
+
+      <section aria-labelledby="page-order-title">
+        <h2
+          id="page-order-title"
+          class="text-2xl font-semibold tracking-tight sm:text-3xl"
+        >
+          Give each page a job
+        </h2>
+        <ol class="text-muted-foreground mt-4 list-decimal space-y-3 ps-5 leading-relaxed">
+          <li>
+            Write a homepage that introduces the site and points to the most
+            useful information.
+          </li>
+          <li>
+            Use the{' '}
+            <a
+              href={siteHref(sitePaths.about)}
+              class="text-primary underline underline-offset-4"
+            >
+              About page example
+            </a>{' '}
+            as a starting point for your story.
+          </li>
+          <li>
+            Put practical details, such as services or project information, on a
+            dedicated page.
+          </li>
+        </ol>
+      </section>
+
+      <section id="make-it-yours" aria-labelledby="customization-title">
+        <Card class="shadow-none">
+          <h2
+            id="customization-title"
+            slot="header"
+            class="text-2xl font-semibold tracking-tight"
+          >
+            Make it yours
+          </h2>
+          <ul class="text-muted-foreground list-disc space-y-2 ps-5 leading-relaxed">
+            <li>Replace the sample copy with your own message.</li>
+            <li>Update the site name and navigation to match your pages.</li>
+            <li>
+              Read the pages on a phone and check that every link has a clear
+              destination.
+            </li>
+          </ul>
+        </Card>
+      </section>
+    </div>
+
+    <a
+      href={siteHref(sitePaths.home)}
+      class="hover:text-primary mt-8 inline-block py-2 font-medium underline decoration-current/45 underline-offset-4"
+    >
+      Back to the homepage
+    </a>
+  </Container>
+</MainLayout>

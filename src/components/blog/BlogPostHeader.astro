@@ -1,0 +1,32 @@
+---
+import type { CollectionEntry } from 'astro:content';
+
+import { blogDate } from '../../content/blog/posts';
+import PageHeader from '../sections/PageHeader.astro';
+
+type Props = Pick<
+  CollectionEntry<'blog'>['data'],
+  'title' | 'description' | 'pubDate' | 'updatedDate' | 'author'
+>;
+
+const { title, description, pubDate, updatedDate, author } = Astro.props;
+const published = blogDate(pubDate);
+const updated = updatedDate && blogDate(updatedDate);
+---
+
+<PageHeader {title} {description}>
+  <p
+    slot="metadata"
+    class="text-muted-foreground mt-4 flex flex-wrap gap-x-5 gap-y-1 text-sm"
+  >
+    <span>
+      Published <time datetime={published.iso}>{published.label}</time>
+    </span>
+    {updated && (
+      <span>
+        Updated <time datetime={updated.iso}>{updated.label}</time>
+      </span>
+    )}
+    {author && <span>By {author}</span>}
+  </p>
+</PageHeader>

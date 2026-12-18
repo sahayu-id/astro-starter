@@ -1,0 +1,70 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+
+import { fieldFeedback, type FieldProps } from './field-feedback';
+import FieldNotes from './FieldNotes.astro';
+
+interface RadioOption {
+  label: string;
+  value: string;
+  disabled?: boolean;
+}
+
+type Props = HTMLAttributes<'fieldset'> &
+  FieldProps & {
+    name: string;
+    options: readonly RadioOption[];
+    value?: string;
+    required?: boolean;
+  };
+
+const {
+  id,
+  label,
+  description,
+  error,
+  name,
+  options,
+  value,
+  required,
+  disabled,
+  form,
+  class: className,
+  ...attributes
+} = Astro.props;
+const feedback = fieldFeedback({ ...attributes, id, description, error });
+---
+
+<fieldset
+  {...attributes}
+  {...feedback.attributes}
+  id={id}
+  {form}
+  {disabled}
+  class:list={['min-w-0', className]}
+>
+  <legend class="ui-label mb-1">{label}</legend>
+  <div class="ui-field">
+    {options.map((option, index) => {
+      const optionId = `${id}-option-${index + 1}`;
+      return (
+        <div class="ui-choice-row">
+          <input
+            id={optionId}
+            class="ui-choice"
+            type="radio"
+            {name}
+            {form}
+            {required}
+            value={option.value}
+            checked={option.value === value}
+            disabled={option.disabled}
+            aria-invalid={feedback.attributes['aria-invalid']}
+          />
+          <label for={optionId}>{option.label}</label>
+        </div>
+      );
+    })}
+    <FieldNotes hint={feedback.hint} problem={feedback.problem} />
+  </div>
+</fieldset>

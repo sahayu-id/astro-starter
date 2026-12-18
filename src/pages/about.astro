@@ -1,0 +1,87 @@
+---
+import PageHeader from '../components/sections/PageHeader.astro';
+import Container from '../components/ui/Container.astro';
+import { siteConfig, sitePaths } from '../config/site';
+import MainLayout from '../layouts/MainLayout.astro';
+import { siteHref } from '../utils/site-href';
+
+const title = 'About this starter';
+const description =
+  'Meet the example project behind this site and see how to introduce your own organization, work, and values.';
+
+const values = [
+  {
+    title: 'Clarity',
+    description:
+      'Give each page a purpose and use plain language to help visitors find what they need.',
+  },
+  {
+    title: 'Accessibility',
+    description:
+      'Keep text readable, organize sections with headings, and make links easy to use with a keyboard.',
+  },
+  {
+    title: 'Maintainability',
+    description:
+      'Share the parts that recur across pages, so routine changes are easy to make in one place.',
+  },
+];
+---
+
+<MainLayout title={title} description={description}>
+  <Container class="py-14 sm:py-20">
+    <PageHeader title={title} description={description} />
+
+    <div class="mt-10 grid gap-12 sm:mt-12 sm:gap-16">
+      <section aria-labelledby="overview-title" class="max-w-copy">
+        <h2
+          id="overview-title"
+          class="text-2xl font-semibold tracking-tight sm:text-3xl"
+        >
+          Project overview
+        </h2>
+        <div class="text-muted-foreground mt-4 space-y-3 leading-relaxed">
+          <p>
+            {siteConfig.name} is the example project used throughout this
+            website. Its goal is to give you a practical starting point for a
+            small site with clear navigation and reusable page layouts.
+          </p>
+          <p>
+            On your own About page, use this space to introduce your
+            organization or work. Say who you help and what visitors can expect
+            from you.
+          </p>
+        </div>
+      </section>
+
+      <section aria-labelledby="values-title">
+        <h2
+          id="values-title"
+          class="text-2xl font-semibold tracking-tight sm:text-3xl"
+        >
+          What guides the project
+        </h2>
+        <ul
+          role="list"
+          class="border-border mt-4 grid gap-x-8 gap-y-5 border-y py-6 md:grid-cols-3"
+        >
+          {values.map(({ title, description }) => (
+            <li>
+              <h3 class="text-lg font-semibold">{title}</h3>
+              <p class="text-muted-foreground mt-2 leading-relaxed">
+                {description}
+              </p>
+            </li>
+          ))}
+        </ul>
+      </section>
+    </div>
+
+    <a
+      href={siteHref(sitePaths.home)}
+      class="hover:text-primary mt-9 inline-block py-2 font-medium underline decoration-current/45 underline-offset-4"
+    >
+      Back to the homepage
+    </a>
+  </Container>
+</MainLayout>

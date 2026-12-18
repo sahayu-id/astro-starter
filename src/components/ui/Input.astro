@@ -1,0 +1,32 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+
+import { fieldFeedback, type FieldProps } from './field-feedback';
+import FieldNotes from './FieldNotes.astro';
+
+type Props = HTMLAttributes<'input'> & FieldProps;
+const {
+  id,
+  label,
+  description,
+  error,
+  type = 'text',
+  class: className,
+  ...attributes
+} = Astro.props;
+const feedback = fieldFeedback({ ...attributes, id, description, error });
+---
+
+<div class="ui-field">
+  <label for={id} class="ui-label">
+    {label}
+  </label>
+  <input
+    {...attributes}
+    {...feedback.attributes}
+    id={id}
+    type={type}
+    class:list={['ui-control', className]}
+  />
+  <FieldNotes hint={feedback.hint} problem={feedback.problem} />
+</div>

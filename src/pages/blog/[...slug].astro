@@ -1,0 +1,128 @@
+---
+import type { GetStaticPaths } from 'astro';
+import { render } from 'astro:content';
+
+import BlogPostHeader from '../../components/blog/BlogPostHeader.astro';
+import Container from '../../components/ui/Container.astro';
+import { sitePaths } from '../../config/site';
+import { getPublishedBlogPosts } from '../../content/blog/posts';
+import MainLayout from '../../layouts/MainLayout.astro';
+import { isPublicImage } from '../../utils/public-images';
+import { siteHref } from '../../utils/site-href';
+
+export const getStaticPaths = (async () => {
+  const posts = await getPublishedBlogPosts();
+  return posts.map((post) => ({ params: { slug: post.id }, props: { post } }));
+}) satisfies GetStaticPaths;
+
+const { post } = Astro.props;
+const { title, description, coverImage } = post.data;
+const { Content } = await render(post);
+
+if (coverImage && !isPublicImage(coverImage.src)) {
+  throw new Error(
+    `Blog post "${post.id}" references a missing public cover image: ${coverImage.src}`,
+  );
+}
+---
+
+<MainLayout
+  {title}
+  {description}
+  openGraph={{ type: 'article', image: coverImage?.src }}
+>
+  <Container class="py-14 sm:py-20">
+    <article class="max-w-copy">
+      <BlogPostHeader {...post.data} />
+      {coverImage && (
+        <img
+          src={siteHref(coverImage.src)}
+          alt={coverImage.alt}
+          width={coverImage.width}
+          height={coverImage.height}
+          class="mt-8 h-auto w-full rounded-md"
+          decoding="async"
+        />
+      )}
+      <div class="blog-prose mt-8 sm:mt-10">
+        <Content />
+      </div>
+    </article>
+    <a
+      href={siteHref(sitePaths.blog)}
+      class="hover:text-primary mt-9 inline-block py-2 font-medium underline decoration-current/45 underline-offset-4"
+    >
+      Back to the blog
+    </a>
+  </Container>
+</MainLayout>
+
+<style>
+  .blog-prose {
+    color: var(--foreground);
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+  }
+
+  .blog-prose > :global(* + *) {
+    margin-block-start: calc(var(--space-unit) * 4);
+  }
+
+  .blog-prose :global(h2, h3, h4, h5, h6) {
+    margin-block-start: calc(var(--space-unit) * 7);
+    font-weight: var(--type-weight-semibold);
+    line-height: var(--type-leading-tight);
+  }
+
+  .blog-prose :global(h2) {
+    font-size: var(--type-size-2xl);
+  }
+
+  .blog-prose :global(h3) {
+    font-size: var(--type-size-xl);
+  }
+
+  .blog-prose :global(a) {
+    color: var(--primary);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  .blog-prose :global(ol, ul) {
+    padding-inline-start: calc(var(--space-unit) * 6);
+  }
+
+  .blog-prose :global(ol) {
+    list-style: decimal outside;
+  }
+
+  .blog-prose :global(ul) {
+    list-style: disc outside;
+  }
+
+  .blog-prose :global(li + li) {
+    margin-block-start: var(--space-unit);
+  }
+
+  .blog-prose :global(blockquote) {
+    border-inline-start: calc(var(--edge-border-width) * 3) solid var(--input);
+    padding-inline-start: calc(var(--space-unit) * 4);
+    color: var(--muted-foreground);
+  }
+
+  .blog-prose :global(pre) {
+    max-inline-size: 100%;
+    overflow-x: auto;
+    border-radius: var(--edge-radius-md);
+    padding: calc(var(--space-unit) * 4);
+    font-size: var(--type-size-sm);
+    overflow-wrap: normal;
+  }
+
+  .blog-prose :global(:not(pre) > code) {
+    border-radius: var(--edge-radius-sm);
+    background: var(--muted);
+    padding-inline: var(--space-unit);
+    color: var(--muted-foreground);
+  }
+</style>

@@ -1,0 +1,35 @@
+---
+import type { CollectionEntry } from 'astro:content';
+
+import { blogDate, blogPostHref } from '../../content/blog/posts';
+import Card from '../ui/Card.astro';
+
+interface Props {
+  post: CollectionEntry<'blog'>;
+}
+
+const { post } = Astro.props;
+const { title, description, pubDate, author } = post.data;
+const published = blogDate(pubDate);
+---
+
+<article class="grid">
+  <Card class="content-start shadow-none">
+    <h2
+      slot="header"
+      class="text-xl font-semibold tracking-tight wrap-anywhere sm:text-2xl"
+    >
+      <a
+        href={blogPostHref(post.id)}
+        class="hover:text-primary underline decoration-current/45 underline-offset-4"
+      >
+        {title}
+      </a>
+    </h2>
+    <p class="text-muted-foreground leading-relaxed">{description}</p>
+    <p slot="footer" class="text-muted-foreground text-sm">
+      <time datetime={published.iso}>{published.label}</time>
+      {author && <span> · {author}</span>}
+    </p>
+  </Card>
+</article>

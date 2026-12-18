@@ -1,0 +1,100 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+
+interface Props extends HTMLAttributes<'button'> {
+  variant?: 'primary' | 'secondary' | 'outline' | 'ghost' | 'destructive';
+  size?: 'sm' | 'default' | 'lg';
+  fullWidth?: boolean;
+}
+
+const {
+  variant = 'primary',
+  size = 'default',
+  fullWidth = false,
+  type = 'button',
+  class: className,
+  ...attributes
+} = Astro.props;
+
+const sizes = {
+  sm: 'min-h-9 px-3 py-1.5 text-sm',
+  default: 'min-h-11 px-4 py-2 text-base',
+  lg: 'min-h-13 px-5 py-3 text-lg',
+};
+---
+
+<button
+  {...attributes}
+  type={type}
+  data-variant={variant}
+  class:list={[
+    'ui-button inline-flex max-w-full items-center justify-center gap-2 rounded-md text-center font-medium wrap-anywhere',
+    sizes[size],
+    fullWidth && 'w-full',
+    className,
+  ]}
+>
+  <slot />
+</button>
+
+<style>
+  @layer components {
+    .ui-button {
+      --button-fill: var(--primary);
+      --button-ink: var(--primary-foreground);
+      --button-edge: transparent;
+
+      cursor: pointer;
+      border: var(--edge-border-width) solid var(--button-edge);
+      background-color: var(--button-fill);
+      color: var(--button-ink);
+      transition: background-color var(--motion-duration) var(--motion-ease);
+    }
+
+    .ui-button[data-variant='secondary'] {
+      --button-fill: var(--secondary);
+      --button-ink: var(--secondary-foreground);
+    }
+
+    .ui-button[data-variant='outline'] {
+      --button-fill: var(--surface);
+      --button-ink: var(--surface-foreground);
+      --button-edge: var(--input);
+    }
+
+    .ui-button[data-variant='ghost'] {
+      --button-fill: transparent;
+      --button-ink: var(--foreground);
+    }
+
+    .ui-button[data-variant='destructive'] {
+      --button-fill: var(--destructive);
+      --button-ink: var(--background);
+    }
+
+    @media (hover: hover) {
+      .ui-button:enabled:hover {
+        background-color: color-mix(
+          in oklch,
+          var(--button-fill),
+          var(--button-ink) 8%
+        );
+      }
+    }
+
+    .ui-button:enabled:active {
+      background-color: color-mix(
+        in oklch,
+        var(--button-fill),
+        var(--button-ink) 13%
+      );
+    }
+
+    .ui-button:disabled {
+      cursor: not-allowed;
+      border-color: var(--border);
+      background-color: var(--muted);
+      color: var(--muted-foreground);
+    }
+  }
+</style>

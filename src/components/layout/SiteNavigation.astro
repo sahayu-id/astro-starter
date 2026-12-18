@@ -1,0 +1,43 @@
+---
+import type { SiteLink } from '../../config/site';
+import { siteHref } from '../../utils/site-href';
+
+interface Props {
+  label: string;
+  links?: readonly SiteLink[];
+  stacked?: boolean;
+}
+
+const { label, links = [], stacked = false } = Astro.props;
+const currentPath = Astro.url.pathname.replace(/\/$/, '');
+---
+
+{links.length > 0 && (
+  <nav aria-label={label}>
+    <ul
+      class:list={['flex gap-x-5 gap-y-1', stacked ? 'flex-col' : 'flex-wrap']}
+    >
+      {links.map(({ href, label }) => {
+        const isSitePath = href.startsWith('/') && !href.startsWith('//');
+        const target = isSitePath ? siteHref(href) : href;
+        const isCurrent =
+          isSitePath && target.replace(/\/$/, '') === currentPath;
+
+        return (
+          <li>
+            <a
+              href={target}
+              aria-current={isCurrent ? 'page' : undefined}
+              class:list={[
+                'inline-block py-2 underline-offset-4 hover:underline',
+                isCurrent && 'underline',
+              ]}
+            >
+              {label}
+            </a>
+          </li>
+        );
+      })}
+    </ul>
+  </nav>
+)}
